@@ -350,6 +350,27 @@ SR_API int sr_session_load(struct sr_context *ctx, const char *filename,
 					sr_dev_channel_name_set(ch, val);
 					g_free(val);
 					sr_dev_channel_enable(ch, TRUE);
+				} else if (!strncmp(keys[j], "inactive probe", 14)) {
+					tmp_u64 = g_ascii_strtoull(keys[j] + 14, NULL, 10);
+					if (!sdi || tmp_u64 == 0 || tmp_u64 > G_MAXINT) {
+						ret = SR_ERR_DATA;
+						break;
+					}
+					ch = g_slist_nth_data(sdi->channels, tmp_u64 - 1);
+					if (!ch) {
+						ret = SR_ERR_DATA;
+						break;
+					}
+					val = g_key_file_get_string(kf, sections[i],
+							keys[j], &error);
+					if (!val) {
+						ret = SR_ERR_DATA;
+						break;
+					}
+					/* sr_session_save() */
+					sr_dev_channel_name_set(ch, val);
+					g_free(val);
+					sr_dev_channel_enable(ch, FALSE);
 				} else if (!strncmp(keys[j], "analog", 6)) {
 					tmp_u64 = g_ascii_strtoull(keys[j]+6, NULL, 10);
 					if (!sdi || tmp_u64 == 0 || tmp_u64 > G_MAXINT) {
