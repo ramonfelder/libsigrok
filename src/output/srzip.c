@@ -164,16 +164,19 @@ static int zip_create(const struct sr_output *o)
 	index = 0;
 	for (l = o->sdi->channels; l; l = l->next) {
 		ch = l->data;
-		if (!ch->enabled)
-			continue;
 
 		s = NULL;
 		switch (ch->type) {
 		case SR_CHANNEL_LOGIC:
 			ch_nr = ch->index + 1;
-			s = g_strdup_printf("probe%zu", ch_nr);
+			if (ch->enabled)
+				s = g_strdup_printf("probe%zu", ch_nr);
+			else if (enabled_logic_channels > 0)
+				s = g_strdup_printf("inactive probe%zu", ch_nr);
 			break;
 		case SR_CHANNEL_ANALOG:
+			if (!ch->enabled)
+				continue;
 			ch_nr = outc->first_analog_index + index;
 			outc->analog_index_map[index] = ch->index;
 			s = g_strdup_printf("analog%zu", ch_nr);
