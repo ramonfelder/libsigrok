@@ -562,6 +562,12 @@ src_libdrivers_la_SOURCES += \
 	src/hardware/maynuo-m97/protocol.c \
 	src/hardware/maynuo-m97/api.c
 endif
+if HW_MC_SCOPE
+src_libdrivers_la_SOURCES += \
+	src/hardware/mc-scope/protocol.h \
+	src/hardware/mc-scope/protocol.c \
+	src/hardware/mc-scope/api.c
+endif
 if HW_MICROCHIP_PICKIT2
 src_libdrivers_la_SOURCES += \
 	src/hardware/microchip-pickit2/protocol.h \
